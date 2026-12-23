@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { cases } from '../../shared/cases/index.ts'
 import type { Case } from '../../shared/types.ts'
-import { duration, loadGame } from '../store.ts'
+import { duration, loadGame, loadResult } from '../store.ts'
 import { Portrait } from './Portrait.tsx'
 import { Stamp } from './Stamp.tsx'
 
@@ -9,8 +9,9 @@ const TILT = [-2.5, 1.2, -1]
 
 function Folder({ c, index }: { c: Case; index: number }) {
   const save = loadGame(c)
-  const verdict = save?.verdict
-  const status = verdict ? `Nilai terakhir ${verdict.total}` : save?.used ? `Berjalan, sisa ${duration(c.minutes - save.used)}` : 'Belum dibuka'
+  const result = save?.verdict ?? loadResult(c)
+  const running = save && !save.verdict && save.used > 0
+  const status = running ? `Berjalan, sisa ${duration(c.minutes - save.used)}` : result ? `Nilai terakhir ${result.total}` : 'Belum dibuka'
   return (
     <motion.li
       initial={{ opacity: 0, y: -90, rotate: TILT[index % 3]! * 4 }}
@@ -27,7 +28,7 @@ function Folder({ c, index }: { c: Case; index: number }) {
           <span className="form-line"><span>Tempat</span><span>{c.place}</span></span>
           <span className="form-line"><span>Tingkat</span><span>{c.difficulty}</span></span>
           <span className="form-line"><span>Keadaan</span><span>{status}</span></span>
-          {verdict && <Stamp rank={verdict.rank} small />}
+          {result && !running && <Stamp rank={result.rank} small />}
         </span>
       </a>
     </motion.li>

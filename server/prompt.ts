@@ -1,5 +1,5 @@
 import type { Case, Suspect } from '../shared/types.ts'
-import { openTopics } from '../shared/engine.ts'
+import { findClue, openTopics } from '../shared/engine.ts'
 
 export const NO_TOPIC = 'tidak-ada'
 
@@ -8,9 +8,13 @@ export const NO_TOPIC = 'tidak-ada'
  * terkunci, dan reaksi terhadap bukti yang belum ditunjukkan sengaja tidak
  * disebut, supaya tidak ada yang bisa dibujuk keluar.
  */
-export function buildSystem(c: Case, suspect: Suspect, clues: readonly string[]): string {
+export function buildSystem(c: Case, suspect: Suspect, clues: readonly string[], shown: readonly string[] = []): string {
   const topics = openTopics(suspect, clues)
     .map((t) => `<topik id="${t.id}">\nPertanyaan: ${t.label}\nJawaban resmi: ${t.answer}\nEmosi: ${t.emotion}\n</topik>`)
+    .join('\n')
+  const admitted = suspect.confrontations
+    .filter((k) => shown.includes(k.shows) && clues.includes(k.shows))
+    .map((k) => `- Saat ditunjuki "${findClue(c, k.shows)?.name}": ${k.answer}`)
     .join('\n')
 
   return `Kamu memerankan ${suspect.name}, ${suspect.age} tahun, ${suspect.role}, dalam game detektif berbahasa Indonesia. Pemain adalah penyidik yang sedang memeriksamu.
@@ -22,7 +26,7 @@ ${c.briefing.join('\n')}
 
 Inilah semua yang bisa kamu ceritakan:
 ${topics}
-
+${admitted && `\nYang sudah kamu akui kepada penyidik. Kalau bertentangan dengan jawaban resmi di atas, pengakuan ini yang berlaku dan jangan ditarik lagi:\n${admitted}\n`}
 Cara menjawab:
 - Tentukan topik mana yang ditanyakan. Kalau ada yang cocok, isi topicId dengan id-nya dan sampaikan seluruh fakta di jawaban resminya dengan gaya bicaramu. Nama, jam, tempat, dan angka harus sama persis.
 - Kalau tidak ada yang cocok, isi topicId dengan "${NO_TOPIC}" dan mengelak secara wajar, kira-kira seperti: "${suspect.deflect}"

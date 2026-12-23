@@ -165,6 +165,8 @@ export function show(c: Case, s: GameState, suspectId: string, clueId: string): 
   return gain(c, { ...next, used: s.used + COST.confront, shown: [...s.shown, key] }, hit?.clue)
 }
 
+const ALL_FOUND = 'Semua petunjuk sudah di tanganmu. Cocokkan jam dan ucapan mereka, lalu susun berkasnya.'
+
 /** Arahan berikutnya. Petunjuk yang menuju bukti kuat didahulukan. */
 export function nextHint(c: Case, s: GameState): string {
   const wanted = new Set<string>()
@@ -186,13 +188,16 @@ export function nextHint(c: Case, s: GameState): string {
   c.solution.keyClues.forEach(want)
   const ready = steps.filter((x) => !s.clues.includes(x.clue) && has(s.clues, x.needs))
   const pick = ready.find((x) => wanted.has(x.clue)) ?? ready[0]
-  return pick?.text ?? 'Semua petunjuk sudah di tanganmu. Cocokkan jam dan ucapan mereka, lalu susun berkasnya.'
+  return pick?.text ?? ALL_FOUND
 }
 
+/** Arahan yang sudah pernah dibeli, atau kabar bahwa semua sudah ditemukan, tidak ditagih lagi. */
 export function hint(c: Case, s: GameState): Outcome {
-  const refused = spend(c, s, COST.hint)
+  const text = nextHint(c, s)
+  const cost = text === ALL_FOUND || s.hints.includes(text) ? 0 : COST.hint
+  const refused = spend(c, s, cost)
   if (refused) return { state: s, refused }
-  return { state: { ...s, used: s.used + COST.hint, hints: [...s.hints, nextHint(c, s)] } }
+  return { state: { ...s, used: s.used + cost, hints: [...s.hints.filter((h) => h !== text), text] } }
 }
 
 export function judge(c: Case, s: GameState, a: Accusation): Verdict {
@@ -207,8 +212,7 @@ export function judge(c: Case, s: GameState, a: Accusation): Verdict {
     { label: 'Sisa waktu', got: right ? Math.min(10, bonus) : 0, max: 10 },
   ]
   const total = parts.reduce((n, p) => n + p.got, 0)
-  // Berkas tanpa bukti kuat tidak pernah lengkap, berapa pun nilainya.
-  const complete = total >= 80 && strong.length >= 2
+  const complete = a.motive === c.solution.motive && a.method === c.solution.method && strong.length >= 2
   return { accusation: a, parts, total, rank: !right ? 'SP3' : complete ? 'P-21' : 'P-19' }
 }
 

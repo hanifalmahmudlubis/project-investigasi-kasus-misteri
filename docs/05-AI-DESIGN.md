@@ -10,7 +10,7 @@ Yang dikirim:
 - nama, umur, peran, dan gaya bicara tokoh
 - laporan awal kasus yang sudah dibaca pemain
 - topik yang **sudah terbuka** beserta jawaban resminya
-- reaksi yang sudah pernah diberikan saat ditunjuki bukti
+- pengakuan yang sudah keluar saat ditunjuki bukti, dengan pesan bahwa pengakuan itu mengalahkan jawaban lama
 - dua belas baris percakapan terakhir
 
 Yang tidak pernah dikirim:
@@ -46,9 +46,9 @@ Pagar kedua tidak sempurna: AI masih mungkin menambah detail kecil yang tidak ad
 
 - Model bawaan `claude-opus-5-6`, bisa diganti lewat `CLAUDE_MODEL`.
 - `effort: low`, karena tugasnya bermain peran singkat dan pemain sedang menunggu.
-- Penolakan oleh pengaman model dialihkan ke model cadangan lewat parameter `fallbacks`.
+- Sebagian penolakan oleh pengaman model dialihkan ke model cadangan lewat parameter `fallbacks`. Kalau tetap ditolak, jawaban naskah dipakai.
 - Claude Opus 5.6 mensyaratkan retensi data 30 hari di akun API.
-- Setiap pertanyaan ketikan adalah satu panggilan berbayar. Menekan pertanyaan siap pakai dan menunjukkan bukti tidak memanggil API.
+- Setiap pertanyaan ketikan adalah satu panggilan berbayar, kecuali saat sisa waktu tidak cukup untuk topik baru. Menekan pertanyaan siap pakai dan menunjukkan bukti tidak memanggil API.
 
 ## Cara menguji
 

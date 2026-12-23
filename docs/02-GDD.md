@@ -25,7 +25,7 @@ Setiap kasus memberi anggaran menit penyelidikan. Ini waktu di dalam cerita, buk
 | Memeriksa titik | 10 menit |
 | Mendapat jawaban baru | 5 menit |
 | Menunjukkan bukti | 10 menit |
-| Meminta petunjuk asisten | 15 menit |
+| Meminta petunjuk asisten | 15 menit, arahan yang sama gratis |
 | Titik terkunci, topik yang sudah dijawab, obrolan di luar topik | Gratis |
 
 Alasan obrolan gratis: di mode bebas, pemain tidak boleh dihukum karena salah memilih kata.
@@ -65,7 +65,7 @@ Motif, cara, bukti, dan sisa waktu hanya dihitung bila pelakunya benar.
 
 | Hasil | Syarat | Arti |
 |---|---|---|
-| **P-21** | Pelaku benar, nilai 80 ke atas, minimal dua bukti kuat | Berkas lengkap, perkara siap disidangkan |
+| **P-21** | Pelaku, motif, dan cara benar, dengan minimal dua bukti kuat | Berkas lengkap, perkara siap disidangkan |
 | **P-19** | Pelaku benar, tetapi syarat P-21 belum terpenuhi | Berkas dikembalikan untuk dilengkapi |
 | **SP3** | Pelaku salah | Penyidikan dihentikan |
 

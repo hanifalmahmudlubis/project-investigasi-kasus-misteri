@@ -4,8 +4,15 @@ import { COST, isLocked, type GameState } from '../../shared/engine.ts'
 import type { Case, Spot } from '../../shared/types.ts'
 import { Icon } from './Icon.tsx'
 
-export function Scene({ c, state, onExamine }: { c: Case; state: GameState; onExamine: (spot: Spot) => boolean }) {
-  const [locId, setLocId] = useState(c.locations[0]!.id)
+interface Props {
+  c: Case
+  state: GameState
+  locId: string
+  setLocId: (id: string) => void
+  onExamine: (spot: Spot) => boolean
+}
+
+export function Scene({ c, state, locId, setLocId, onExamine }: Props) {
   const [openId, setOpenId] = useState<string | null>(null)
   const loc = c.locations.find((l) => l.id === locId)!
   const open = loc.spots.find((s) => s.id === openId)

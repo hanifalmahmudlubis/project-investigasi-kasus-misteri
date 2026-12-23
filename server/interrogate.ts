@@ -5,19 +5,20 @@ import type { Case, Suspect } from '../shared/types.ts'
 import { openTopics, type SpokenReply } from '../shared/engine.ts'
 import { buildSystem, NO_TOPIC } from './prompt.ts'
 
-export const MODEL = process.env.CLAUDE_MODEL || 'claude-opus-5-6'
+/** Dibaca saat dipakai, karena .env baru dimuat setelah modul ini diimpor. */
+export const model = () => process.env.CLAUDE_MODEL || 'claude-opus-5-6'
 
 export interface Turn {
   from: 'pemain' | 'tersangka'
   text: string
 }
 
-export type Interrogator = (c: Case, s: Suspect, clues: string[], history: Turn[], question: string) => Promise<SpokenReply>
+export type Interrogator = (c: Case, s: Suspect, clues: string[], shown: string[], history: Turn[], question: string) => Promise<SpokenReply>
 
 let client: Anthropic | undefined
 
 /** Meminta Claude menjawab sebagai tersangka. Melempar galat bila jawabannya tidak bisa dipakai. */
-export const askClaude: Interrogator = async (c, suspect, clues, history, question) => {
+export const askClaude: Interrogator = async (c, suspect, clues, shown, history, question) => {
   client ??= new Anthropic({ timeout: 20_000, maxRetries: 0 })
   const ids = openTopics(suspect, clues).map((t) => t.id)
   const Reply = z.object({
@@ -27,11 +28,11 @@ export const askClaude: Interrogator = async (c, suspect, clues, history, questi
   })
 
   const response = await client.beta.messages.parse({
-    model: MODEL,
+    model: model(),
     max_tokens: 4000,
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
-    system: buildSystem(c, suspect, clues),
+    system: buildSystem(c, suspect, clues, shown),
     messages: [
       ...history.map((h) => ({ role: h.from === 'pemain' ? ('user' as const) : ('assistant' as const), content: h.text })),
       { role: 'user' as const, content: question },

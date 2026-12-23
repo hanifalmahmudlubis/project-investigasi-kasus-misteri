@@ -33,13 +33,15 @@ interface Props {
   state: GameState
   ai: boolean
   pending: Pending | null
+  id: string
+  setId: (id: string) => void
+  question: string
+  setQuestion: (text: string) => void
   onAsk: (suspectId: string, question: string, scripted: boolean) => void
   onShow: (suspectId: string, clueId: string) => void
 }
 
-export function Interrogation({ c, state, ai, pending, onAsk, onShow }: Props) {
-  const [id, setId] = useState(c.suspects[0]!.id)
-  const [question, setQuestion] = useState('')
+export function Interrogation({ c, state, ai, pending, id, setId, question, setQuestion, onAsk, onShow }: Props) {
   const [picking, setPicking] = useState(false)
   const reduced = useReducedMotion()
   const suspect = c.suspects.find((s) => s.id === id)!

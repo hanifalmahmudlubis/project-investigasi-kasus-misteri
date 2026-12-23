@@ -2,7 +2,7 @@ import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, trimHistory } from '../server/app.ts'
-import type { Interrogator } from '../server/interrogate.ts'
+import { model, type Interrogator } from '../server/interrogate.ts'
 import { buildSystem } from '../server/prompt.ts'
 import { cases } from '../shared/cases/index.ts'
 import { openTopics } from '../shared/engine.ts'
@@ -40,7 +40,25 @@ describe('prompt', () => {
   })
 })
 
+describe('pengakuan', () => {
+  it('hanya masuk ke prompt setelah buktinya dimiliki dan ditunjukkan', () => {
+    for (const c of cases)
+      for (const p of c.suspects)
+        for (const k of p.confrontations) {
+          expect(buildSystem(c, p, [k.shows], [k.shows])).toContain(k.answer)
+          expect(buildSystem(c, p, [k.shows], [])).not.toContain(k.answer)
+          expect(buildSystem(c, p, [], [k.shows])).not.toContain(k.answer)
+        }
+  })
+})
+
 describe('server', () => {
+  it('membaca CLAUDE_MODEL setelah modul dimuat', () => {
+    vi.stubEnv('CLAUDE_MODEL', 'model-lain')
+    expect(model()).toBe('model-lain')
+    vi.unstubAllEnvs()
+  })
+
   it('menolak bila AI mati', async () => expect((await (await start(null))(good)).status).toBe(503))
 
   it('meneruskan jawaban AI', async () => {

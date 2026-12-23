@@ -58,8 +58,8 @@ Akun pengguna, multipemain, kasus buatan AI, pembayaran, dan aplikasi toko.
 | F3 | Interogasi bebas | Wajib | Pertanyaan ketikan dijawab AI bila aktif, atau jawaban tertulis bila tidak |
 | F4 | Tunjukkan bukti | Wajib | Bukti yang tepat memicu reaksi khusus dan petunjuk baru |
 | F5 | Buku catatan | Wajib | Semua petunjuk tercatat otomatis dengan teks resmi |
-| F6 | Waktu penyelidikan | Wajib | Tiap tindakan memotong menit; saat habis hanya berkas perkara yang bisa dibuka |
-| F7 | Petunjuk asisten | Wajib | Memberi satu arahan yang relevan dengan harga 15 menit |
+| F6 | Waktu penyelidikan | Wajib | Tiap tindakan memotong menit; saat habis, tindakan berbayar ditolak dan pemain diarahkan menyusun berkas perkara |
+| F7 | Petunjuk asisten | Wajib | Memberi satu arahan yang relevan dengan harga 15 menit; arahan yang sama tidak ditagih dua kali |
 | F8 | Berkas perkara | Wajib | Nilai 0 sampai 100 dengan rincian per bagian |
 | F9 | Simpan otomatis | Wajib | Muat ulang halaman tidak menghilangkan kemajuan |
 | F10 | Penanda AI | Wajib | Pemain tahu apakah jawaban berasal dari AI atau naskah |

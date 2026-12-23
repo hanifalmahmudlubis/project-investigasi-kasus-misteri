@@ -2,12 +2,14 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { z } from 'zod'
 import { findCase } from '../shared/cases/index.ts'
 import { findSuspect } from '../shared/engine.ts'
-import { MODEL, type Interrogator, type Turn } from './interrogate.ts'
+import { model, type Interrogator, type Turn } from './interrogate.ts'
 
 const Body = z.object({
   caseId: z.string().max(60),
   suspectId: z.string().max(60),
   clues: z.array(z.string().max(60)).max(60),
+  /** Petunjuk yang sudah ditunjukkan kepada tersangka ini. */
+  shown: z.array(z.string().max(60)).max(60).default([]),
   history: z.array(z.object({ from: z.enum(['pemain', 'tersangka']), text: z.string().min(1).max(2000) })).max(12),
   question: z.string().trim().min(1).max(300),
 })
@@ -38,20 +40,20 @@ export function createApp(options: { ai: Interrogator | null; staticDir?: string
   }
 
   app.get('/api/status', (_req, res) => {
-    res.json({ ai: options.ai !== null, model: options.ai ? MODEL : null })
+    res.json({ ai: options.ai !== null, model: options.ai ? model() : null })
   })
 
   app.post('/api/interogasi', async (req, res) => {
     if (!options.ai) return void res.status(503).json({ error: 'Mode AI tidak aktif.' })
     const body = Body.safeParse(req.body)
     if (!body.success) return void res.status(400).json({ error: 'Permintaan tidak lengkap atau terlalu panjang.' })
-    const { caseId, suspectId, clues, history, question } = body.data
+    const { caseId, suspectId, clues, shown, history, question } = body.data
     const c = findCase(caseId)
     const suspect = c && findSuspect(c, suspectId)
     if (!c || !suspect) return void res.status(404).json({ error: 'Kasus atau tersangka tidak ditemukan.' })
     if (overLimit(req.ip ?? '')) return void res.status(429).json({ error: 'Terlalu banyak pertanyaan. Tunggu satu menit.' })
     try {
-      res.json(await options.ai(c, suspect, clues, trimHistory(history), question))
+      res.json(await options.ai(c, suspect, clues, shown, trimHistory(history), question))
     } catch (e) {
       console.error('Interogasi AI gagal:', e instanceof Error ? e.message : e)
       res.status(502).json({ error: 'AI tidak menjawab.' })

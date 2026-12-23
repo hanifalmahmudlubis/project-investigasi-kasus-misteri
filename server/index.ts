@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createApp } from './app.ts'
-import { askClaude, MODEL } from './interrogate.ts'
+import { askClaude, model } from './interrogate.ts'
 
 if (existsSync('.env')) process.loadEnvFile('.env')
 
@@ -20,5 +20,5 @@ createApp({ ai: aiOn ? askClaude : null, staticDir: existsSync(dist) ? dist : un
     console.error(`Server gagal berjalan di port ${port}: ${err.message}`)
     process.exit(1)
   }
-  console.log(`AI Detective di http://${host}:${port} (${aiOn ? `AI aktif, ${MODEL}` : 'mode naskah, tanpa AI'})`)
+  console.log(`AI Detective di http://${host}:${port} (${aiOn ? `AI aktif, ${model()}` : 'mode naskah, tanpa AI'})`)
 })

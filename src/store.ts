@@ -1,8 +1,21 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { isValidSave, newGame, type GameState, type Outcome, type SpokenReply } from '../shared/engine.ts'
+import { isValidSave, newGame, type GameState, type Outcome, type SpokenReply, type Verdict } from '../shared/engine.ts'
 import type { Case } from '../shared/types.ts'
 
 const key = (id: string) => `ai-detective/${id}`
+const resultKey = (id: string) => `ai-detective/hasil/${id}`
+
+export type Result = Pick<Verdict, 'total' | 'rank'>
+
+/** Hasil terakhir tetap ada walau kasusnya diselidiki lagi dari awal. */
+export function loadResult(c: Case): Result | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(resultKey(c.id)) ?? 'null') as Partial<Result> | null
+    return r && typeof r.total === 'number' && ['P-21', 'P-19', 'SP3'].includes(r.rank ?? '') ? (r as Result) : null
+  } catch {
+    return null
+  }
+}
 
 export function loadGame(c: Case): GameState | null {
   try {
@@ -16,6 +29,7 @@ export function loadGame(c: Case): GameState | null {
 function saveGame(s: GameState) {
   try {
     localStorage.setItem(key(s.caseId), JSON.stringify(s))
+    if (s.verdict) localStorage.setItem(resultKey(s.caseId), JSON.stringify({ total: s.verdict.total, rank: s.verdict.rank }))
   } catch {
     // Penyimpanan penuh atau diblokir: permainan tetap jalan tanpa simpanan.
   }
@@ -99,6 +113,7 @@ export async function askAi(s: GameState, suspectId: string, question: string): 
         caseId: s.caseId,
         suspectId,
         clues: s.clues,
+        shown: s.shown.filter((k) => k.startsWith(`${suspectId}/`)).map((k) => k.slice(suspectId.length + 1)),
         history: (s.chats[suspectId] ?? []).slice(-12).map(({ from, text }) => ({ from, text })),
         question,
       }),

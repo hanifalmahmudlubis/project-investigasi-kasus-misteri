@@ -29,12 +29,18 @@ interface Notice {
 export function Play({ c, ai }: { c: Case; ai: boolean }) {
   const { state, act } = useGame(c)
   const [tab, setTab] = useState<Tab>('lokasi')
+  // Disimpan di sini supaya pindah tab tidak menghapus pilihan dan ketikan pemain.
+  const [locId, setLocId] = useState(c.locations[0]!.id)
+  const [suspectId, setSuspectId] = useState(c.suspects[0]!.id)
+  const [question, setQuestion] = useState('')
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [pending, setPending] = useState<Pending | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [reading, setReading] = useState(false)
   const wide = useMedia('(min-width: 1000px)')
   const alive = useRef(true)
+  /** Naik setiap kasus diulang, supaya jawaban AI untuk permainan lama dibuang. */
+  const round = useRef(0)
   useEffect(() => {
     alive.current = true
     return () => void (alive.current = false)
@@ -67,10 +73,12 @@ export function Play({ c, ai }: { c: Case; ai: boolean }) {
   }
 
   const onAsk = async (suspectId: string, question: string, scripted: boolean) => {
-    if (scripted || !ai) return void report(act((s) => ask(c, s, suspectId, question)))
+    // Tanpa sisa waktu untuk topik baru, jawaban AI bisa ditolak mesin. Jangan panggil yang berbayar.
+    if (scripted || !ai || left < COST.ask) return void report(act((s) => ask(c, s, suspectId, question)))
     setPending({ suspectId, question })
+    const started = round.current
     const spoken = await askAi(state, suspectId, question)
-    if (!alive.current) return
+    if (!alive.current || started !== round.current) return
     setPending(null)
     const out = report(act((s) => ask(c, s, suspectId, question, spoken ?? undefined)))
     if (!spoken && !out.gained && !out.refused) notify({ kind: 'info', title: 'AI tidak menjawab', text: 'Jawaban ini diambil dari naskah. Permainan tetap berjalan.' })
@@ -82,7 +90,13 @@ export function Play({ c, ai }: { c: Case; ai: boolean }) {
   }
 
   const restart = () => {
+    round.current++
     act(() => ({ state: newGame(c) }))
+    setPending(null)
+    setNotice(null)
+    setLocId(c.locations[0]!.id)
+    setSuspectId(c.suspects[0]!.id)
+    setQuestion('')
     setDraft(emptyDraft)
     setTab('lokasi')
   }
@@ -143,9 +157,9 @@ export function Play({ c, ai }: { c: Case; ai: boolean }) {
               <p className="time-up">Waktu penyelidikan habis. <button className="link" onClick={() => setTab('berkas')}>Susun berkas perkara</button></p>
             )}
             <motion.div key={current} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
-              {current === 'lokasi' && <Scene c={c} state={state} onExamine={onExamine} />}
+              {current === 'lokasi' && <Scene c={c} state={state} locId={locId} setLocId={setLocId} onExamine={onExamine} />}
               {current === 'tersangka' && (
-                <Interrogation c={c} state={state} ai={ai} pending={pending} onAsk={onAsk} onShow={(p, clue) => report(act((s) => show(c, s, p, clue)))} />
+                <Interrogation c={c} state={state} ai={ai} pending={pending} id={suspectId} setId={setSuspectId} question={question} setQuestion={setQuestion} onAsk={onAsk} onShow={(p, clue) => report(act((s) => show(c, s, p, clue)))} />
               )}
               {current === 'berkas' && <CaseFile c={c} state={state} draft={draft} setDraft={setDraft} onSubmit={(d) => act((s) => accuse(c, s, d))} />}
               {current === 'catatan' && <Notebook c={c} state={state} />}

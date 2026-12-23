@@ -78,6 +78,8 @@ describe('penilaian', () => {
     expect(judge(c, s, { ...right, culprit: 'bagas' })).toMatchObject({ total: 0, rank: 'SP3' }))
   it('memberi P-19 bila motif dan cara salah', () =>
     expect(judge(c, s, { ...right, motive: 'gedung', method: 'racun' }).rank).toBe('P-19'))
+  it('tidak memberi P-21 bila motifnya salah, walau nilainya 80', () =>
+    expect(judge(c, s, { ...right, motive: 'gedung' })).toMatchObject({ total: 80, rank: 'P-19' }))
   it('tidak memberi P-21 tanpa dua bukti kuat', () =>
     expect(judge(c, s, { ...right, clues: ['karcis'] })).toMatchObject({ total: 90, rank: 'P-19' }))
   it('tidak menghitung bukti ganda atau yang tidak dimiliki', () =>
@@ -90,6 +92,13 @@ describe('penilaian', () => {
 })
 
 describe('petunjuk asisten', () => {
+  it('tidak menagih arahan yang sama dua kali atau saat semua sudah ditemukan', () => {
+    const once = hint(c, newGame(c)).state
+    expect(once.used).toBe(15)
+    expect(hint(c, once).state).toMatchObject({ used: 15, hints: once.hints })
+    expect(hint(c, { ...newGame(c), clues: c.clues.map((x) => x.id) }).state.used).toBe(0)
+  })
+
   it('selalu membawa pemain sampai semua petunjuk habis', () => {
     expect(nextHint(c, newGame(c))).toContain('Ruang sangrai')
     expect(nextHint(c, { ...newGame(c), clues: c.clues.map((x) => x.id) })).toContain('Semua petunjuk')
